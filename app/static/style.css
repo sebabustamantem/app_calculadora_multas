@@ -1,0 +1,234 @@
+/* === BLOQUEO STRICTO DE SCROLL GLOBAL === */
+html, body {
+    height: 100vh;
+    max-height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Elimina cualquier scroll global */
+    box-sizing: border-box;
+}
+
+main.app-container-fluid {
+    height: 100vh;
+    max-height: 100vh;
+    padding: 0.75rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Título compacto */
+main.app-container-fluid > h2 {
+    margin-top: 0;
+    margin-bottom: 0.5rem !important;
+    font-size: 1.4rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* === GRILLA AJUSTADA AL ALTO RESTANTE === */
+.main-grid {
+    flex: 1; /* Ocupa exactamente el espacio vertical restante */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+    align-items: stretch;
+    min-height: 0; /* Permite a los hijos encogerse sin forzar overflow */
+}
+
+.main-grid > section {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Tarjetas (Articles) ajustadas */
+.main-grid > section > article {
+    height: 100%;
+    margin-bottom: 0 !important;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Header compacto */
+.main-grid section article header {
+    margin: 0;
+    padding: 0.6rem 1rem;
+    background-color: var(--card-sectionning-background-color, rgba(255, 255, 255, 0.05));
+    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    flex-shrink: 0;
+}
+
+.main-grid section article header strong {
+    font-size: 0.95rem;
+}
+
+/* Cuerpo de la tarjeta */
+.card-body {
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    overflow-y: auto; /* Si el contenido sobrepasa en pantallas muy pequeñas, hace scroll interno y no de página */
+}
+
+.card-body form {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.empty-results-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    color: var(--muted-color, #a0aec0);
+}
+
+/* === INPUTS Y ETIQUETAS COMPACTAS === */
+label {
+    margin-bottom: 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+input[type="text"],
+input[type="number"] {
+    margin-bottom: 0.5rem !important;
+    padding: 0.35rem 0.65rem;
+    height: 38px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+}
+
+fieldset {
+    padding: 0.4rem 0.65rem;
+    margin-bottom: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+}
+
+fieldset legend {
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+
+/* === BOTONES COMPACTOS === */
+.form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    align-items: center;
+}
+
+.form-actions button, 
+.form-actions a {
+    width: 100%;
+    margin-bottom: 0 !important;
+    text-align: center;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 0;
+}
+
+/* === CONTROLES ACCESIBLES (STEPPERS) === */
+.accessible-stepper-container {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+}
+
+.stepper-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.stepper-group label {
+    font-size: 0.75rem;
+    margin-bottom: 0.1rem;
+    color: var(--muted-color, #a0aec0);
+}
+
+.stepper-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.btn-stepper {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 1rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0 !important;
+    border-radius: 6px;
+    touch-action: manipulation;
+}
+
+.stepper-display {
+    flex: 1;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.15rem;
+    background-color: var(--card-sectionning-background-color, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+    border-radius: 6px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* === MODAL Y ERROR === */
+dialog article.modal-content {
+    max-width: 850px;
+    width: 100%;
+}
+
+.table-scroll-container {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.text-success-amount {
+    font-size: 1.1em;
+    color: #2e7d32;
+}
+
+article.error-banner {
+    background-color: #d32f2f;
+    color: #ffffff;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}

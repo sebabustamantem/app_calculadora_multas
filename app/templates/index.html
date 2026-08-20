@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Multas (CLP)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container-fluid app-container-fluid">
+        <h2>Calculadora de Multas e Intereses</h2>
+        
+        <div class="main-grid">
+            
+            <!-- COLUMNA IZQUIERDA: Formulario -->
+            <section>
+                <article>
+                    <header><strong>Ingreso de Datos</strong></header>
+                    <div class="card-body">
+                        <form action="/calculate" method="post">
+                            <div>
+                                <label for="initial_amount">Monto Inicial (CLP):</label>
+                                <input 
+                                    type="text" 
+                                    id="initial_amount" 
+                                    name="initial_amount" 
+                                    placeholder="Ej: 150.000" 
+                                    value="{{ initial_amount or '' }}" 
+                                    oninput="formatCurrency(this)"
+                                    autocomplete="off"
+                                    required
+                                >
+
+                                <label for="monthly_interest">Interés Mensual (%):</label>
+                                <input type="number" step="0.01" id="monthly_interest" name="monthly_interest" placeholder="Ej: 1.5" value="{{ monthly_interest or '' }}" required>
+
+                                <input type="hidden" id="start_date" name="start_date" value="{{ start_date or '' }}" required>
+
+                                <fieldset>
+                                    <legend>Fecha Inicial</legend>
+                                    <div class="accessible-stepper-container">
+                                        <div class="stepper-group">
+                                            <label id="label-month">Mes</label>
+                                            <div class="stepper-controls">
+                                                <button type="button" class="btn-stepper secondary" id="btn-month-dec" onclick="changeMonth(-1)" aria-label="Disminuir mes">-</button>
+                                                <div id="display-month" class="stepper-display" tabindex="0" role="spinbutton" aria-labelledby="label-month">Enero</div>
+                                                <button type="button" class="btn-stepper secondary" id="btn-month-inc" onclick="changeMonth(1)" aria-label="Aumentar mes">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="stepper-group">
+                                            <label id="label-year">Año</label>
+                                            <div class="stepper-controls">
+                                                <button type="button" class="btn-stepper secondary" id="btn-year-dec" onclick="changeYear(-1)" aria-label="Disminuir año">-</button>
+                                                <div id="display-year" class="stepper-display" tabindex="0" role="spinbutton" aria-labelledby="label-year">2026</div>
+                                                <button type="button" class="btn-stepper secondary" id="btn-year-inc" onclick="changeYear(1)" aria-label="Aumentar año">+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit">Calcular Multa</button>
+                                <a href="/" role="button" class="secondary outline">Reiniciar Cálculo</a>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+
+                {% if error %}
+                    <article class="error-banner">
+                        <strong>Error:</strong> {{ error }}
+                    </article>
+                {% endif %}
+            </section>
+
+            <!-- COLUMNA DERECHA: Resultados -->
+            <section>
+                <article>
+                    <header><strong>Resultados</strong></header>
+                    {% if result %}
+                        <div class="card-body">
+                            <div>
+                                <p>Monto Inicial: <br><strong>{{ result.initial_amount | clp }}</strong></p>
+                                <p>Reajuste/Interés Total: <br><strong>{{ result.total_accumulated | clp }}</strong></p>
+                                <p>Monto Total Reajustado: <br><strong class="text-success-amount">{{ result.final_amount | clp }}</strong></p>
+                                <p>Períodos Transcurridos: <br><strong>{{ result.total_months }} mes(es)</strong></p>
+                            </div>
+                            
+                            <footer>
+                                <button class="outline" onclick="openModal()">Ver Detalle Mensual</button>
+                            </footer>
+                        </div>
+                    {% else %}
+                        <div class="empty-results-container">
+                            <p>Ingrese los parámetros en el formulario de la izquierda y haga clic en <strong>Calcular Multa</strong> para visualizar los resultados.</p>
+                        </div>
+                    {% endif %}
+                </article>
+            </section>
+
+        </div>
+
+        <!-- Ventana Modal -->
+        {% if result %}
+            <dialog id="modal-details">
+                <article class="modal-content">
+                    <header>
+                        <a href="#close" aria-label="Close" class="close" onclick="closeModal()"></a>
+                        <strong>Desglose Mensual del Cálculo (CLP)</strong>
+                    </header>
+                    <div class="table-scroll-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Período</th>
+                                    <th>Monto Base</th>
+                                    <th>Int (%)</th>
+                                    <th>Int ($)</th>
+                                    <th>SII (%)</th>
+                                    <th>SII ($)</th>
+                                    <th>Monto Final</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in result.history %}
+                                <tr>
+                                    <td>{{ row.period }}</td>
+                                    <td>{{ row.previous_amount | clp }}</td>
+                                    <td>{{ row.interest_pct }}%</td>
+                                    <td>{{ row.interest_amount | clp }}</td>
+                                    <td>{{ row.sii_pct }}%</td>
+                                    <td>{{ row.sii_amount | clp }}</td>
+                                    <td><strong>{{ row.final_amount | clp }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <footer>
+                        <button class="secondary" onclick="closeModal()">Cerrar</button>
+                    </footer>
+                </article>
+            </dialog>
+        {% endif %}
+    </main>
+
+    <script>
+        const MONTH_NAMES = [
+            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", 
+            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+        ];
+
+        const now = new Date();
+        const maxYear = now.getFullYear();
+        const maxMonth = now.getMonth() + 1;
+
+        let selectedYear = maxYear;
+        let selectedMonth = maxMonth;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const hiddenInput = document.getElementById('start_date');
+            if (hiddenInput.value) {
+                const parts = hiddenInput.value.split('-');
+                if (parts.length === 2) {
+                    selectedYear = parseInt(parts[0], 10);
+                    selectedMonth = parseInt(parts[1], 10);
+                }
+            }
+            updateStepperUI();
+        });
+
+        function changeMonth(delta) {
+            selectedMonth += delta;
+            if (selectedMonth > 12) {
+                if (selectedYear < maxYear) {
+                    selectedMonth = 1;
+                    selectedYear++;
+                } else {
+                    selectedMonth = 12;
+                }
+            } else if (selectedMonth < 1) {
+                selectedMonth = 12;
+                selectedYear--;
+            }
+            validateAndCapDate();
+            updateStepperUI();
+        }
+
+        function changeYear(delta) {
+            selectedYear += delta;
+            validateAndCapDate();
+            updateStepperUI();
+        }
+
+        function validateAndCapDate() {
+            if (selectedYear > maxYear) {
+                selectedYear = maxYear;
+                selectedMonth = maxMonth;
+            } else if (selectedYear === maxYear && selectedMonth > maxMonth) {
+                selectedMonth = maxMonth;
+            }
+            if (selectedYear < 1990) selectedYear = 1990;
+        }
+
+        function updateStepperUI() {
+            document.getElementById('display-month').innerText = MONTH_NAMES[selectedMonth - 1];
+            document.getElementById('display-year').innerText = selectedYear;
+
+            const formattedMonth = String(selectedMonth).padStart(2, '0');
+            document.getElementById('start_date').value = `${selectedYear}-${formattedMonth}`;
+
+            const isAtMaxPeriod = (selectedYear === maxYear && selectedMonth === maxMonth);
+            const isAtMaxYear = (selectedYear >= maxYear);
+
+            document.getElementById('btn-month-inc').disabled = isAtMaxPeriod;
+            document.getElementById('btn-year-inc').disabled = isAtMaxYear;
+        }
+
+        function formatCurrency(input) {
+            let value = input.value.replace(/\D/g, "");
+            if (value) {
+                input.value = new Intl.NumberFormat('es-CL').format(value);
+            } else {
+                input.value = "";
+            }
+        }
+
+        function openModal() {
+            const modal = document.getElementById('modal-details');
+            if (modal) modal.setAttribute('open', 'true');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal-details');
+            if (modal) modal.removeAttribute('open');
+        }
+    </script>
+</body>
+</html>
